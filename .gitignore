@@ -1,0 +1,11 @@
+# Node / NestJS / Angular dependencies
+node_modules/
+.angular/
+dist/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Deliverable zip
+entregable_tarea1_8.zip

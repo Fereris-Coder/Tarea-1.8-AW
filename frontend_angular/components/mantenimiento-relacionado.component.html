@@ -1,0 +1,192 @@
+<div class="crud-container">
+  <header class="crud-header">
+    <h1>🌾 CRUD de Tablas Relacionadas (Báscula El Troje)</h1>
+    <p>Procedimiento de Asociación de Cultivos a sus respectivas Categorías Agrícolas</p>
+  </header>
+
+  <div class="crud-grid">
+    <!-- COLUMNA 1: MANTENIMIENTO DE CATEGORÍAS (TABLA PADRE) -->
+    <div class="panel-card parent-card">
+      <div class="panel-header">
+        <h2>📂 1. Gestión de Categorías (Tabla Padre)</h2>
+      </div>
+      <div class="panel-body">
+        <form (ngSubmit)="guardarCategoria()" #formCat="ngForm" class="form-layout">
+          <div class="form-group">
+            <label for="catNombre">Nombre de Categoría:</label>
+            <input 
+              type="text" 
+              id="catNombre" 
+              name="catNombre" 
+              [(ngModel)]="categoriaModel.nombre" 
+              required 
+              placeholder="Ej. Cereales, Tubérculos..." 
+              class="form-control"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="catDesc">Descripción:</label>
+            <textarea 
+              id="catDesc" 
+              name="catDesc" 
+              [(ngModel)]="categoriaModel.descripcion" 
+              placeholder="Breve descripción del tipo de grano..." 
+              class="form-control"
+            ></textarea>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" [disabled]="formCat.invalid" class="btn btn-green">
+              {{ modoEditarCategoria ? '💾 Actualizar' : '➕ Crear Categoría' }}
+            </button>
+            <button type="button" *ngIf="modoEditarCategoria" (click)="cancelarCategoria()" class="btn btn-secondary">
+              Cancelar
+            </button>
+          </div>
+        </form>
+
+        <hr class="divider"/>
+
+        <h3>Categorías Existentes</h3>
+        <table class="simple-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Categoría</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cat of categorias">
+              <td><strong>#{{ cat.id }}</strong></td>
+              <td>
+                <div class="cell-text">
+                  <strong>{{ cat.nombre }}</strong>
+                  <span class="cell-sub">{{ cat.descripcion }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button (click)="seleccionarCategoria(cat)" class="btn-edit">✏️</button>
+                  <button (click)="eliminarCategoria(cat.id)" class="btn-delete">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COLUMNA 2: MANTENIMIENTO DE PRODUCTOS (TABLA HIJA - RELACIONADA) -->
+    <div class="panel-card child-card">
+      <div class="panel-header">
+        <h2>🌽 2. Gestión de Cultivos / Productos (Tabla Hija)</h2>
+      </div>
+      <div class="panel-body">
+        <form (ngSubmit)="guardarProducto()" #formProd="ngForm" class="form-layout">
+          <div class="form-group">
+            <label for="prodNombre">Nombre del Cultivo:</label>
+            <input 
+              type="text" 
+              id="prodNombre" 
+              name="prodNombre" 
+              [(ngModel)]="productoModel.nombre" 
+              required 
+              placeholder="Ej. Maíz Amarillo Seco" 
+              class="form-control"
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="prodPrecio">Precio Referencial ($):</label>
+              <input 
+                type="number" 
+                id="prodPrecio" 
+                name="prodPrecio" 
+                [(ngModel)]="productoModel.precioPorQuintal" 
+                required 
+                min="0.1" 
+                step="0.01"
+                class="form-control"
+              />
+            </div>
+            <div class="form-group half">
+              <label for="prodStock">Stock Inicial (qq):</label>
+              <input 
+                type="number" 
+                id="prodStock" 
+                name="prodStock" 
+                [(ngModel)]="productoModel.stockQuintales" 
+                required 
+                min="0"
+                class="form-control"
+              />
+            </div>
+          </div>
+
+          <!-- SELECT COMPUESTO: Vínculo con la clave foránea CategoriaId -->
+          <div class="form-group">
+            <label for="prodCatId">Categoría Relacionada (Clave Foránea):</label>
+            <select 
+              id="prodCatId" 
+              name="prodCatId" 
+              [(ngModel)]="productoModel.categoriaId" 
+              required
+              class="form-control select-control"
+            >
+              <option [value]="0" disabled selected>Seleccione la categoría...</option>
+              <option *ngFor="let cat of categorias" [value]="cat.id">
+                {{ cat.nombre }} (ID: {{ cat.id }})
+              </option>
+            </select>
+          </div>
+
+          <div class="btn-group">
+            <button type="submit" [disabled]="formProd.invalid || productoModel.categoriaId === 0" class="btn btn-green">
+              {{ modoEditarProducto ? '💾 Actualizar' : '➕ Registrar Cultivo' }}
+            </button>
+            <button type="button" *ngIf="modoEditarProducto" (click)="cancelarProducto()" class="btn btn-secondary">
+              Cancelar
+            </button>
+          </div>
+        </form>
+
+        <hr class="divider"/>
+
+        <h3>Cultivos en Silos (Conexión Tabla Padre)</h3>
+        <table class="simple-table">
+          <thead>
+            <tr>
+              <th>Cultivo</th>
+              <th>Precio (qq)</th>
+              <th>Stock</th>
+              <th>Categoría (JOIN)</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let prod of productos">
+              <td><strong>{{ prod.nombre }}</strong></td>
+              <td>${{ prod.precioPorQuintal.toFixed(2) }}</td>
+              <td>{{ prod.stockQuintales }} qq</td>
+              <td>
+                <span class="badge-cat">{{ prod.categoriaNombre }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button (click)="seleccionarProducto(prod)" class="btn-edit">✏️</button>
+                  <button (click)="eliminarProducto(prod.id)" class="btn-delete">🗑️</button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="productos.length === 0">
+              <td colspan="5" class="empty-cell">Cree categorías primero y asocie cultivos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
